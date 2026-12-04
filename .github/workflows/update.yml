@@ -2,9 +2,13 @@ name: Update Stock Data
 
 on:
   schedule:
-    # 매시간 정각 실행 (UTC 기준, 미국 장중: 14:30~21:00 UTC)
-    - cron: '0 * * * *'
+    # 매시 37분(UTC) 실행 (정각 부하로 인한 GitHub Actions 지연/드롭 방지, 미국 장중: 14:30~21:00 UTC)
+    - cron: '37 * * * *'
   workflow_dispatch:   # 수동 실행 가능
+
+concurrency:
+  group: update-stock-data
+  cancel-in-progress: false
 
 jobs:
   update:
@@ -46,5 +50,6 @@ jobs:
             echo "No data changes, skipping commit."
           else
             git commit -m "chore: update stock data [$(date -u '+%Y-%m-%d %H:%M')]"
+            git pull --rebase origin main
             git push
           fi
